@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { DOMParser } from 'linkedom';
 import {
   HOME_FETCH_TIMEOUT_MS,
   resetXClientTransactionCache,
+  resolveOnDemandFileUrlFromDocument,
   resolveXClientTransactionId,
 } from '../src/x-client-transaction.js';
 
@@ -59,6 +61,18 @@ test('resolveXClientTransactionId returns env override without loading the web s
   } finally {
     delete process.env.FT_X_CLIENT_TRANSACTION_ID;
   }
+});
+
+test('resolveOnDemandFileUrlFromDocument handles split chunk name and hash maps', () => {
+  const document = new DOMParser().parseFromString(
+    '<html><head><script>self.webpackChunk=[{59924:"ondemand.s",60288:"bundle.Explore"},{59924:"f8e35ff",60288:"caef698"}]</script></head></html>',
+    'text/html',
+  ) as unknown as Document;
+
+  assert.equal(
+    resolveOnDemandFileUrlFromDocument(document),
+    'https://abs.twimg.com/responsive-web/client-web/ondemand.s.f8e35ffa.js',
+  );
 });
 
 test('HOME_FETCH_TIMEOUT_MS allows slower real-world X shell loads', () => {
