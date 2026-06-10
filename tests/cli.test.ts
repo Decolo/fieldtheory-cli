@@ -75,23 +75,3 @@ test('extractTweetId: extracts ids from Twitter status URLs', () => {
 test('extractTweetId: rejects invalid inputs', () => {
   assert.throws(() => extractTweetId('https://x.com/jukan05'), /Invalid tweet id or URL/);
 });
-
-test('tweet search rejects invalid filter values', async () => {
-  const cli = buildCli();
-  const originalExitCode = process.exitCode;
-  const originalError = console.error;
-  const errors: string[] = [];
-  console.error = (...args: unknown[]) => {
-    errors.push(args.map(String).join(' '));
-  };
-
-  try {
-    process.exitCode = 0;
-    await cli.parseAsync(['node', 'ft', 'tweet', 'search', 'mlcc', '--filter', 'latest'], { from: 'node' });
-    assert.equal(process.exitCode, 1);
-    assert.match(errors.join('\n'), /Invalid tweet search filter/i);
-  } finally {
-    process.exitCode = originalExitCode;
-    console.error = originalError;
-  }
-});

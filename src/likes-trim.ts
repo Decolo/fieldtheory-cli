@@ -54,7 +54,7 @@ export interface LikesRemotePruneProgress {
   remoteCount?: number;
 }
 
-export interface PruneLocalLikesMissingRemotelyOptions extends RemoteLikeIdsOptions {
+export interface PruneLocalLikesMissingRemotelyOptions extends Omit<RemoteLikeIdsOptions, 'onProgress'> {
   onProgress?: (progress: LikesRemotePruneProgress) => void;
 }
 

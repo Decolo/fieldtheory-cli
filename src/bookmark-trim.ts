@@ -54,7 +54,7 @@ export interface BookmarksRemotePruneProgress {
   remoteCount?: number;
 }
 
-export interface PruneLocalBookmarksMissingRemotelyOptions extends RemoteBookmarkIdsOptions {
+export interface PruneLocalBookmarksMissingRemotelyOptions extends Omit<RemoteBookmarkIdsOptions, 'onProgress'> {
   onProgress?: (progress: BookmarksRemotePruneProgress) => void;
 }
 
