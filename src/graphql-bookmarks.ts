@@ -910,6 +910,7 @@ export async function fetchTweetViaSyndication(tweetId: string): Promise<Syndica
       const likelyTruncated = noteTweetDetected || isLikelyTruncatedSyndicationText(String(data.text ?? ''));
       const handle = data.user?.screen_name;
       const mediaEntities: any[] = data.mediaDetails ?? [];
+
       return {
         status: 'ok',
         noteTweetDetected,
@@ -927,6 +928,11 @@ export async function fetchTweetViaSyndication(tweetId: string): Promise<Syndica
             url: m.media_url_https ?? m.media_url,
             width: m.original_info?.width,
             height: m.original_info?.height,
+            videoVariants: Array.isArray(m.video_info?.variants)
+              ? m.video_info.variants
+                  .filter((v: any) => v.content_type === 'video/mp4')
+                  .map((v: any) => ({ bitrate: v.bitrate, url: v.url }))
+              : undefined,
           })),
           url: `https://x.com/${handle ?? '_'}/status/${data.id_str ?? tweetId}`,
         },

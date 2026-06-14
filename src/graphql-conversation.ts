@@ -72,6 +72,11 @@ function extractQuotedTweet(quotedResult: any): FeedConversationReply['quotedTwe
       width: m.original_info?.width,
       height: m.original_info?.height,
       altText: m.ext_alt_text,
+      videoVariants: Array.isArray(m.video_info?.variants)
+        ? m.video_info.variants
+            .filter((v: any) => v.content_type === 'video/mp4')
+            .map((v: any) => ({ bitrate: v.bitrate, url: v.url }))
+        : undefined,
     })),
     url: `https://x.com/${authorHandle ?? '_'}/status/${quotedTweetId}`,
   };
@@ -244,6 +249,11 @@ export function convertConversationTweetToReply(tweetResult: any, now: string): 
       width: m.original_info?.width,
       height: m.original_info?.height,
       altText: m.ext_alt_text,
+      videoVariants: Array.isArray(m.video_info?.variants)
+        ? m.video_info.variants
+            .filter((v: any) => v.content_type === 'video/mp4')
+            .map((v: any) => ({ bitrate: v.bitrate, url: v.url }))
+        : undefined,
     })),
     links,
     tags: [],
