@@ -40,6 +40,7 @@ import {
 import { buildFeedIndex, listFeed, getFeedById, searchFeed } from './feed-db.js';
 import { listAccountTimeline, getAccountTimelineById, searchAccountTimeline } from './account-timeline-db.js';
 import { exportAccountTimeline } from './account-export.js';
+import { syncAccountReplies } from './account-replies.js';
 import { runHybridSearch } from './hybrid-search.js';
 import type { HybridSearchMode, HybridSearchResult, HybridSearchScope } from './search-types.js';
 import { renderViz } from './bookmarks-viz.js';
@@ -2723,6 +2724,40 @@ export function buildCli() {
         console.log(`  ${item.url}`);
         console.log();
       }
+    }));
+
+  accounts
+    .command('replies')
+    .description('Fetch conversation replies for recent tracked-account tweets')
+    .argument('<handle>', 'Tracked handle, with or without @')
+    .option('--limit <n>', 'Number of recent tweets to process', (v: string) => Number(v), 50)
+    .option('--max-replies <n>', 'Max replies to fetch per tweet', (v: string) => Number(v), 100)
+    .option('--max-pages <n>', 'Max API pages to fetch per conversation', (v: string) => Number(v), 3)
+    .option('--browser <id>', 'Browser to read cookies from (chrome, brave, chromium, firefox)')
+    .option('--cookies <value...>', 'Pass cookies directly: <ct0> [auth_token]')
+    .option('--chrome-user-data-dir <path>', 'Chrome-family user-data directory')
+    .option('--chrome-profile-directory <name>', 'Chrome-family profile directory name')
+    .option('--firefox-profile-dir <path>', 'Firefox profile directory path')
+    .action(safe(async (handle: string, options) => {
+      const account = await requireTrackedAccount(handle);
+      if (!account) return;
+
+      const result = await syncAccountReplies(handle, {
+        limit: Number(options.limit) || 50,
+        maxReplies: Number(options.maxReplies) || 100,
+        maxPages: Number(options.maxPages) || 3,
+        ...resolveBrowserSessionOptions(options),
+      });
+
+      console.log(`\n  ✓ fetched replies for @${result.handle}`);
+      console.log(`  requested: ${result.requested}`);
+      console.log(`  processed: ${result.processed}`);
+      console.log(`  stored: ${result.stored}`);
+      console.log(`  skipped: ${result.skipped}`);
+      console.log(`  unavailable: ${result.unavailable}`);
+      if (result.errors > 0) console.log(`  errors: ${result.errors}`);
+      console.log(`  total replies stored: ${result.totalReplies}`);
+      console.log(`  ✓ Data: ${dataDir()}\n`);
     }));
 
   accounts
