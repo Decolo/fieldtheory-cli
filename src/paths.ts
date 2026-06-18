@@ -191,3 +191,15 @@ export function twitterAccountTimelineIndexPath(userId: string): string {
 export function isFirstRun(): boolean {
   return !fs.existsSync(twitterBookmarksCachePath());
 }
+
+export function twitterAccountReplyDir(userId: string): string {
+  return path.join(twitterAccountDir(userId), 'replies');
+}
+
+export function twitterAccountReplyBundlePath(userId: string, tweetId: string): string {
+  return path.join(twitterAccountReplyDir(userId), `${String(tweetId)}.json`);
+}
+
+export function twitterAccountReplyStatePath(userId: string): string {
+  return path.join(twitterAccountReplyDir(userId), 'state.json');
+}
